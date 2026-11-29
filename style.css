@@ -1,0 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400&display=swap');
+
+/* ======== 基礎設定 ======== */
+body {
+    font-family: 'Cubic 11', 'Noto Sans TC', sans-serif;
+    font-weight: 400;
+    margin: 0;
+    background-color: #aae0fa;
+    overflow: hidden; /* 鎖住滾動 */
+}
+
+body.game-active {
+    overflow: auto; /* 解鎖滾動 */
+}
+
+/* ======== 開場影片 ======== */
+#intro-screen {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background-color: white; z-index: 9999; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: opacity 0.5s ease;
+}
+#intro-video { width: 100vw; height: 100vh; object-fit: contain; background-color: white; }
+.white-cover { position: absolute; top: 0; width: 30vw; height: 100vh; background-color: white; z-index: 5; pointer-events: none; }
+.left-cover { left: 0; }
+.right-cover { right: 0; }
+#intro-hint { position: absolute; bottom: 40px; font-size: 20px; font-weight: bold; color: #333; background: rgba(255, 255, 255, 0.8); padding: 10px 20px; border-radius: 10px; animation: flash 0.8s infinite alternate; pointer-events: none; z-index: 10; }
+
+/* ======== 對話區塊 ======== */
+#chat-section {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background-color: white;
+    z-index: 20;
+}
+
+#chat-screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: pointer; z-index: 25;
+}
+
+.chat-msg {
+    position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+    object-fit: contain; opacity: 0; transition: opacity 0.4s ease;
+    mix-blend-mode: multiply;
+    transform: translateX(-25vw);
+    z-index: 30;
+}
+
+/* ======== 對話頁下方的提示文字 ======== */
+#chat-hint {
+    position: absolute;
+    bottom: 80px;
+    width: 100%;
+    text-align: center;
+    transform: translateX(-350px);
+    color: #888888;
+    font-size: 17px;
+    letter-spacing: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+    z-index: 10;
+}
+
+#chat-hint.show {
+    opacity: 1;
+    animation: breath 2s infinite alternate;
+}
+
+/* ======== 橫跨畫面的收據 ======== */
+#receipt-img {
+    position: absolute;
+    top: -150vh;
+    right: 20vw;
+    width: 33vw;
+    z-index: 15;
+    transition: top 8s ease-in-out;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+#receipt-img.slide-down {
+    top: 30vh;
+}
+
+/* ======== 「請找到這些叉子」提示畫面 ======== */
+#fork-guide-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.35s ease;
+}
+
+#fork-guide-overlay.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.fork-guide-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 40px;
+    text-align: center;
+}
+
+.fork-guide-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: bold;
+    color: #222;
+    letter-spacing: 2px;
+}
+
+.fork-guide-images {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 36px;
+}
+
+.fork-guide-images img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}
+
+.fork-guide-start {
+    margin: 8px 0 0;
+    font-size: 18px;
+    color: #555;
+    animation: flash 0.8s infinite alternate;
+}
+
+/* ======== 遊戲區塊 ======== */
+#game-area { position: relative; width: 100%; }
+#bg-image { width: 100%; display: block; position: relative; z-index: 1; min-height: 4000px; object-fit: cover; }
+#game-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+
+/* ======== 叉子與遊戲特效 ======== */
+.fork { position: absolute; width: 120px; height: 120px; object-fit: contain; cursor: pointer; z-index: 15; will-change: transform, opacity; }
+.fork:not(.clicked) { transition: transform 0.2s ease; }
+.fork:not(.clicked):hover { transform: scale(1.3); }
+.fork.clicked { transition: none !important; pointer-events: none; }
+
+.spin-flash-effect { animation: spin-and-glow 0.6s cubic-bezier(0.25, 1, 0.50, 1) forwards !important; }
+@keyframes spin-and-glow {
+    0% { transform: rotate(0deg) scale(1.3); background: radial-gradient(circle, rgba(255,255,255,0) 0%, rgba(255,215,0,0) 100%); border-radius: 50%; box-shadow: 0 0 0 0 rgba(255,215,0,0); }
+    50% { transform: rotate(180deg) scale(1.8); background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,223,0,0.9) 40%, rgb(255, 208, 0) 70%, rgba(255,255,255,0) 80%); border-radius: 50%; box-shadow: 0 0 40px 20px rgba(255,223,0,0.8), inset 0 0 15px 5px rgba(255,255,255,0.8); }
+    100% { transform: rotate(360deg) scale(0); opacity: 0; background: radial-gradient(circle, rgba(255,255,255,0) 0%, rgba(255,215,0,0) 100%); border-radius: 50%; box-shadow: 0 0 0 0 rgba(255,215,0,0); }
+}
+
+#counter { position: fixed; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.9); padding: 10px 20px; font-size: 24px; font-weight: bold; border-radius: 10px; border: 3px solid #333; z-index: 100; }
+#hint-btn { position: fixed; bottom: 30px; right: 20px; background: #ffebcd; padding: 10px 20px; font-size: 20px; font-weight: bold; border-radius: 10px; border: 3px solid #333; cursor: pointer; z-index: 100; transition: transform 0.2s; box-shadow: 2px 2px 5px rgba(0,0,0,0.3); }
+#hint-btn:hover { transform: scale(1.1); }
+@keyframes hint-glow { 0% { filter: drop-shadow(0 0 5px rgb(250, 213, 0)); transform: scale(1.3); } 100% { filter: drop-shadow(0 0 25px rgb(255, 246, 150)); transform: scale(1.6); } }
+.hint-highlight { animation: hint-glow 0.6s infinite alternate !important; }
+#submit-btn { position: absolute; top: auto; bottom:30px; left: 50%; transform: translateX(-50%); width: 800px; display: none; cursor: pointer; animation: flash 0.5s infinite alternate; z-index: 100; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0.3; } }
+
+/* ======== 結局：黑屏與打字機 ======== */
+#black-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: black; z-index: 500; display: none; flex-direction: column; justify-content: center; align-items: center; }
+#thief-character { width: 250px; margin-bottom: 30px; opacity: 0; transition: opacity 0.8s ease-in, transform 1s ease-in; }
+.run-away { transform: translateX(-200vw); }
+
+.typing-text.done::after { display: none; }
+@keyframes blink { 50% { opacity: 0; } }
+#typewriter-text2 {
+    color: rgb(182, 182, 182);
+    font-size: 15px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 800px;
+    line-height: 2.2;
+    letter-spacing: 2px;
+    text-align: center;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+#hardware-section { display: none; }
+
+/* ======== 58mm 熱感應印表機專用排版 (防當機直印版) ======== */
+@media print {
+    html, body {
+        overflow: visible !important;
+        height: auto !important;
+        background: #fff !important;
+    }
+
+    @page { margin: 0; size: 58mm auto; }
+
+    #intro-screen, #chat-section, #fork-guide-overlay, #game-area, #black-screen,
+    #counter, #hint-btn, #tensionTimer {
+        display: none !important;
+    }
+
+    #hardware-section { display: block !important; position: static; width: 100%; margin: 0; padding: 0; }
+
+    /* 畫布內容已經在 JS 裡翻轉 180 度，這裡保持正放直印 */
+    #print-canvas { display: block !important; visibility: visible !important; width: 58mm !important; height: auto !important; margin: 0; padding: 0; }
+
+    #webcam, #print-item-bg, #final-print-img { display: none !important; }
+}
+
+/* ======== 叉子的微晃動畫 ======== */
+@keyframes subtleWiggle {
+    0% { transform: rotate(0deg) translate(0px, 0px); }
+    25% { transform: rotate(-6deg) translate(-1px, 1px); }
+    50% { transform: rotate(0deg) translate(0px, 0px); }
+    75% { transform: rotate(6deg) translate(1px, -1px); }
+    100% { transform: rotate(0deg) translate(0px, 0px); }
+}
+
+.fork {
+    animation: subtleWiggle 2s infinite ease-in-out;
+}
+
+.fork:nth-child(odd) {
+    animation-delay: 0.5s;
+}
+.fork:nth-child(3n) {
+    animation-delay: 1.2s;
+}

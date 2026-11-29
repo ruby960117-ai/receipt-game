@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>fork</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 💡 1. 開場影片區塊 -->
+    <div id="intro-screen">
+        <video src="image/intro.MP4" id="intro-video" autoplay loop playsinline></video>
+        <div class="white-cover left-cover"></div>
+        <div class="white-cover right-cover"></div>
+        <div id="intro-hint">點擊螢幕進行下一步</div>
+    </div>
+
+    <!-- 💡 2. 首頁對話區 (佔滿第一個螢幕) -->
+    <div id="chat-section">
+        <div id="chat-screen"></div>
+
+        <!-- 💡 從天而降的收據 -->
+        <img src="image/IMG_3049.PNG" id="receipt-img" alt="Receipt">
+        <div id="chat-hint">請完成最後的工作：找到全部的叉子</div>
+    </div>
+
+    <!-- 💡 2.5 遊戲主場景前的「請找到這些叉子」提示畫面 -->
+    <div id="fork-guide-overlay" style="display: none;">
+        <div class="fork-guide-box">
+            <p class="fork-guide-title">請找到這些叉子</p>
+            <div class="fork-guide-images">
+                <img src="image/IMG_3013.PNG" alt="叉子 1">
+                <img src="image/IMG_3014.PNG" alt="叉子 2">
+            </div>
+            <p class="fork-guide-start">點擊以開始</p>
+        </div>
+    </div>
+
+    <div id="tensionTimer" style="display: none; position: fixed; top: 30px; left: 50%; transform: translateX(-50%); font-size: 50px; color: red; font-family: monospace; font-weight: bold; z-index: 9999; text-shadow: 2px 2px 10px rgba(0,0,0,0.8); pointer-events: none;">
+        00:00:00
+    </div>
+
+    <div id="counter" style="display: none;">找到的叉子數量：0 / 10</div>
+    <div id="hint-btn" style="display: none;">需要提示？🔍 </div>
+
+    <!-- 💡 3. 遊戲區塊 -->
+    <div id="game-area">
+        <img src="image/bg1.JPG" id="bg-image" alt="background">
+
+        <img src="image/IMG_3013.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3014.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3015.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3016.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3014.PNG" class="fork" alt="fork">
+
+        <img src="image/IMG_3018.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3019.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3020.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3021.PNG" class="fork" alt="fork">
+        <img src="image/IMG_3022.PNG" class="fork" alt="fork">
+
+        <img src="image/IMG_3043.PNG" id="submit-btn" alt="Submit">
+    </div>
+
+    <!-- 結局與 Webcam 區塊 -->
+    <div id="black-screen">
+        <img src="image/IMG_3042.PNG" id="thief-character" alt="Thief">
+        <div id="typewriter-text1" class="typing-text"></div>
+        <div id="typewriter-text2" class="typing-text"></div>
+    </div>
+
+    <!-- Webcam 與列印區塊 -->
+    <div id="hardware-section">
+        <video id="webcam" width="320" height="240" autoplay playsinline></video>
+        <img src="image/cup.png" id="print-item-bg" style="display:none;" alt="item">
+        <canvas id="print-canvas" width="384" height="950" style="display:none;"></canvas>
+        <img id="final-print-img" style="display:none;" alt="receipt">
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
