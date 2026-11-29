@@ -356,8 +356,10 @@ function takePhotoAndPrint() {
 
     function drawReceiptContent(isDryRun) {
         let currentY = 80; 
-        ctx.fillText(" ******** ", 15, currentY); currentY += 3000;//多印的白色有多長，進場之後現場調整
-        ctx.fillText("  ", 15, currentY); currentY += 1000;
+          ctx.fillStyle = 'black';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText("*****", 192, currentY); currentY += 2000;
         
         ctx.fillStyle = 'black';
         ctx.textAlign = 'center';
