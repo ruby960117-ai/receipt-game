@@ -355,11 +355,18 @@ function takePhotoAndPrint() {
     }
 
     function drawReceiptContent(isDryRun) {
-        let currentY = 80; 
-          ctx.fillStyle = 'black';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 22px monospace';
-        ctx.fillText("*****", 192, currentY); currentY += 2000;
+    let currentY = 80;
+
+    // 翻轉 180 度後，這裡會變成「整張單據印完後，最後吐出來的那段空白」
+    // 想要最後多留多長的白紙，就改這裡的數字（例如 300～800）
+    currentY += 2500;
+
+    // 如果想測試它到底有沒有跑到最後，先放一個極小的點在正中央（x = 192）；測完想純留白可刪掉這三行
+    if (!isDryRun) {
+        ctx.fillStyle = '#999999';
+        ctx.fillRect(191, currentY, 100, 4);
+    }
+    currentY += 1500;
         
         ctx.fillStyle = 'black';
         ctx.textAlign = 'center';
