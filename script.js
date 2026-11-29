@@ -1,5 +1,30 @@
+// 1. 先隨便要求啟動一顆鏡頭（把「允許」的權限視窗逼出來）
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ video: true })
+        .then(initialStream => {
+            // 2. 只要一按允許，鏡頭的真實名字就會解鎖，接著掃描所有設備：
+            return navigator.mediaDevices.enumerateDevices().then(devices => {
+                return { devices, initialStream };
+            });
+        })
+        .then(({ devices, initialStream }) => {
+            // 3. 尋找 Brio 500
+            let brioCamera = devices.find(device => 
+                device.kind === 'videoinput' && device.label.includes('Brio 500')
+            );
+
+            if (brioCamera) {
+                console.log("✅ 成功找到指定鏡頭：", brioCamera.label);
+                initialStream.getTracks().forEach(track => track.stop());
+                
+                return navigator.mediaDevices.getUserMedia({ 
+                    video: { deviceId: { exact: brioCamera.deviceId } } 
+                });
+            } else {
+                console.warn("⚠️ 找不到 Brio 500，繼續使用預設鏡頭");
+                return initialStream; 
+            }
+        })
         .then(stream => {
             let videoEl = document.getElementById('webcam');
             if (videoEl) {
