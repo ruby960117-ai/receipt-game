@@ -632,7 +632,7 @@ function updateGameLoop() {
     `;
     document.head.appendChild(style);
 
-    // 2. 建立跟隨滑鼠的主星星
+    
     const mainStar = document.createElement('div');
     mainStar.id = 'star-cursor';
     mainStar.innerHTML = `
