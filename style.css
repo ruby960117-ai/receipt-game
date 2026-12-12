@@ -257,34 +257,18 @@ body.game-active {
 }
 
 
-body {
-    cursor: none;
-}
-
-#star-cursor {
-    position: fixed;
-    top: -100px;
-    left: -100px;
-    width: 24px;
-    height: 24px;
-    pointer-events: none;
-    z-index: 999999;
-    transform: translate(-50%, -50%);
-    transition: transform 0.08s ease-out;
-}
-
-.star-trail {
+.cursor-trail-item {
     position: fixed;
     pointer-events: none;
-    z-index: 999998;
+    z-index: 2147483647;
     transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-    transition: transform 0.6s ease-out, opacity 0.6s ease-out;
+    opacity: 0.95;
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+    will-change: transform, opacity;
 }
 
 @media print {
-    #star-cursor,
-    .star-trail {
+    .cursor-trail-item {
         display: none !important;
     }
 }
