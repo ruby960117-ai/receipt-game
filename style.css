@@ -288,3 +288,33 @@ body {
         display: none !important;
     }
 }
+
+/* ======== 對話頁「點擊以繼續」提示（對齊開場提示風格） ======== */
+#chat-continue-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 10px 20px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 35;
+}
+
+#chat-continue-hint.is-visible {
+    opacity: 1;
+    animation: flash 0.8s infinite alternate;
+}
+
+@media print {
+    #chat-continue-hint {
+        display: none !important;
+    }
+}
