@@ -319,19 +319,19 @@ body {
     }
 }
 
-/* ======== 確保原生滑鼠游標不被底圖或區塊蓋住 ======== */
+/* ======== 修正：只在靠近叉子才出現滑鼠的問題 ======== */
 html,
 body,
 #intro-screen,
+#intro-video,
 #chat-section,
 #chat-screen,
 #fork-guide-overlay,
 #game-area,
 #bg-image,
 #game-container,
-.fork,
 #black-screen {
-    cursor: auto !important;
+    cursor: default !important;
 }
 
 #hint-btn,
