@@ -318,3 +318,24 @@ body {
         display: none !important;
     }
 }
+
+/* ======== 確保原生滑鼠游標不被底圖或區塊蓋住 ======== */
+html,
+body,
+#intro-screen,
+#chat-section,
+#chat-screen,
+#fork-guide-overlay,
+#game-area,
+#bg-image,
+#game-container,
+.fork,
+#black-screen {
+    cursor: auto !important;
+}
+
+#hint-btn,
+#submit-btn,
+.fork:not(.clicked) {
+    cursor: pointer !important;
+}
