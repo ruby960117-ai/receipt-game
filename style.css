@@ -66,6 +66,32 @@ body.game-active {
     animation: breath 2s infinite alternate;
 }
 
+/* ======== 對話頁「點擊以繼續」提示 ======== */
+#chat-continue-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #888888;
+    font-size: 16px;
+    letter-spacing: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 35;
+}
+
+#chat-continue-hint.is-visible {
+    opacity: 1;
+    animation: flash 0.9s infinite alternate;
+}
+
+@media print {
+    #chat-continue-hint {
+        display: none !important;
+    }
+}
+
 /* ======== 橫跨畫面的收據 ======== */
 #receipt-img {
     position: absolute;
