@@ -56,6 +56,7 @@ const hintBtn = document.getElementById('hint-btn');
 const introScreen = document.getElementById('intro-screen');
 const introVideo = document.getElementById('intro-video');
 const chatScreen = document.getElementById('chat-screen');
+const chatContinueHint = document.getElementById('chat-continue-hint');
 const forkGuideOverlay = document.getElementById('fork-guide-overlay');
 let forkGuideStarted = false;
 
@@ -116,6 +117,8 @@ if (forkGuideOverlay) {
 function showNextMessage() {
     // 階段一：依序顯示對話圖片 (0~4)
     if (currentChatIndex < chatImages.length) {
+        if (chatContinueHint) chatContinueHint.classList.add('is-visible');
+
         let msgAudio = new Audio(chatSounds[currentChatIndex]);
         msgAudio.play().catch(e => console.log("等待音效檔放入"));
 
@@ -141,6 +144,7 @@ function showNextMessage() {
     } 
     // 階段二：對話全部顯示完畢後，玩家「再點一次」才會出現提示文字
     else if (currentChatIndex === chatImages.length) {
+        if (chatContinueHint) chatContinueHint.classList.remove('is-visible');
         const hint = document.getElementById('chat-hint');
         if (hint) hint.classList.add('show');
         
@@ -148,6 +152,7 @@ function showNextMessage() {
     } 
     // 階段三：滑動到遊戲主場景，先顯示「請找到這些叉子」提示畫面
     else {
+        if (chatContinueHint) chatContinueHint.classList.remove('is-visible');
         document.body.classList.add('game-active');
         chatScreen.style.pointerEvents = 'none';
 
@@ -173,7 +178,8 @@ introScreen.onclick = function() {
     setTimeout(() => {
         introScreen.style.display = 'none';
         if (introVideo) introVideo.pause(); 
-        
+        if (chatContinueHint) chatContinueHint.classList.add('is-visible');
+
         showNextMessage();
         isAnimating = false;
     }, 500);
@@ -355,18 +361,18 @@ function takePhotoAndPrint() {
     }
 
     function drawReceiptContent(isDryRun) {
-    let currentY = 80;
+        let currentY = 80;
 
-    // 翻轉 180 度後，這裡會變成「整張單據印完後，最後吐出來的那段空白」
-    // 想要最後多留多長的白紙，就改這裡的數字（例如 300～800）
-    currentY += 2500;
+        // 翻轉 180 度後，這裡會變成「整張單據印完後，最後吐出來的那段空白」
+        // 想要最後多留多長的白紙，就改這裡的數字（例如 300～800）
+        currentY += 2500;
 
-    // 如果想測試它到底有沒有跑到最後，先放一個極小的點在正中央（x = 192）；測完想純留白可刪掉這三行
-    if (!isDryRun) {
-        ctx.fillStyle = '#999999';
-        ctx.fillRect(191, currentY, 100, 4);
-    }
-    currentY += 1500;
+        // 如果想測試它到底有沒有跑到最後，先放一個極小的點在正中央（x = 192）；測完想純留白可刪掉這三行
+        if (!isDryRun) {
+            ctx.fillStyle = '#999999';
+            ctx.fillRect(191, currentY, 100, 4);
+        }
+        currentY += 1500;
         
         ctx.fillStyle = 'black';
         ctx.textAlign = 'center';
@@ -513,7 +519,6 @@ function takePhotoAndPrint() {
         ctx.font = 'bold 20px sans-serif';
         ctx.fillText("歡 迎 您 再 度 光 臨", 192, currentY); 
         ctx.fillText("  ", 15, currentY); currentY += 500;
-        
 
         return currentY + 500; 
     }
@@ -595,6 +600,7 @@ function updateGameLoop() {
 
     requestAnimationFrame(updateGameLoop);
 }
+
 // ==========================================
 // ✨ 保留原本滑鼠＋拖尾特效（浮在最上層）
 // ==========================================
