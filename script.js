@@ -602,63 +602,98 @@ function updateGameLoop() {
 }
 
 // ==========================================
-// ✨ 保留原本滑鼠＋拖尾特效（浮在最上層）
+// ✨ 保留原本滑鼠＋全螢幕 Canvas 星星拖尾
 // ==========================================
-(function initCursorTrail() {
-    const style = document.createElement('style');
-    style.textContent = `
-        .cursor-trail-item {
-            position: fixed;
-            pointer-events: none;
-            z-index: 2147483647;
-            transform: translate(-50%, -50%) scale(1);
-            opacity: 0.95;
-            transition: transform 0.5s ease-out, opacity 0.5s ease-out;
-            will-change: transform, opacity;
-        }
+(function initCanvasCursorTrail() {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'cursor-trail-canvas';
+    canvas.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 2147483647;
+    `;
+    document.body.appendChild(canvas);
+
+    const trailCtx = canvas.getContext('2d');
+    const stars = [];
+    const colors = ['#FFE066', '#FFD43B', '#FFF3BF', '#FFA94D'];
+    let lastSpawnTime = 0;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 列印時隱藏拖尾畫布
+    const printStyle = document.createElement('style');
+    printStyle.textContent = `
         @media print {
-            .cursor-trail-item {
-                display: none !important;
-            }
+            #cursor-trail-canvas { display: none !important; }
         }
     `;
-    document.head.appendChild(style);
+    document.head.appendChild(printStyle);
 
-    const trailColors = ['#FFE066', '#FFD43B', '#FFF3BF', '#FFA94D'];
-    let lastSpawn = 0;
+    function drawStar(x, y, radius, color, alpha, rotation) {
+        trailCtx.save();
+        trailCtx.globalAlpha = Math.max(0, alpha);
+        trailCtx.translate(x, y);
+        trailCtx.rotate(rotation);
+        trailCtx.fillStyle = color;
+        trailCtx.beginPath();
+        const spikes = 5;
+        const innerRadius = radius * 0.45;
+        for (let i = 0; i < spikes * 2; i++) {
+            const r = i % 2 === 0 ? radius : innerRadius;
+            const angle = (i * Math.PI) / spikes;
+            const sx = Math.cos(angle) * r;
+            const sy = Math.sin(angle) * r;
+            if (i === 0) trailCtx.moveTo(sx, sy);
+            else trailCtx.lineTo(sx, sy);
+        }
+        trailCtx.closePath();
+        trailCtx.fill();
+        trailCtx.restore();
+    }
 
     window.addEventListener('mousemove', (e) => {
         const now = Date.now();
-        if (now - lastSpawn < 20) return;
-        lastSpawn = now;
+        if (now - lastSpawnTime < 18) return;
+        lastSpawnTime = now;
 
-        const x = e.clientX;
-        const y = e.clientY;
-        const size = 10 + Math.random() * 8;
-        const color = trailColors[Math.floor(Math.random() * trailColors.length)];
-        const offsetX = (Math.random() - 0.5) * 8;
-        const offsetY = (Math.random() - 0.5) * 8;
-
-        const item = document.createElement('div');
-        item.className = 'cursor-trail-item';
-        item.style.left = `${x + offsetX}px`;
-        item.style.top = `${y + offsetY}px`;
-        item.style.width = `${size}px`;
-        item.style.height = `${size}px`;
-        item.innerHTML = `
-            <svg viewBox="0 0 24 24" width="100%" height="100%" fill="${color}">
-                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
-            </svg>
-        `;
-        document.body.appendChild(item);
-
-        requestAnimationFrame(() => {
-            item.style.transform = `translate(-50%, 12px) scale(0.15) rotate(45deg)`;
-            item.style.opacity = '0';
+        stars.push({
+            x: e.clientX + (Math.random() - 0.5) * 10,
+            y: e.clientY + (Math.random() - 0.5) * 10,
+            radius: 5 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 0.95,
+            vy: 0.4 + Math.random() * 0.8,
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.12
         });
-
-        setTimeout(() => {
-            item.remove();
-        }, 520);
     }, { passive: true });
+
+    function animateTrail() {
+        trailCtx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = stars.length - 1; i >= 0; i--) {
+            const s = stars[i];
+            s.y += s.vy;
+            s.rotation += s.vRot;
+            s.alpha -= 0.025;
+            s.radius *= 0.97;
+
+            if (s.alpha <= 0 || s.radius <= 0.5) {
+                stars.splice(i, 1);
+            } else {
+                drawStar(s.x, s.y, s.radius, s.color, s.alpha, s.rotation);
+            }
+        }
+        requestAnimationFrame(animateTrail);
+    }
+    animateTrail();
 })();
