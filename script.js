@@ -596,7 +596,7 @@ function updateGameLoop() {
     requestAnimationFrame(updateGameLoop);
 }
 // ==========================================
-// ✨ 保留原本滑鼠＋拖尾特效
+// ✨ 保留原本滑鼠＋拖尾特效（浮在最上層）
 // ==========================================
 (function initCursorTrail() {
     const style = document.createElement('style');
@@ -604,10 +604,11 @@ function updateGameLoop() {
         .cursor-trail-item {
             position: fixed;
             pointer-events: none;
-            z-index: 999999;
+            z-index: 2147483647;
             transform: translate(-50%, -50%) scale(1);
-            opacity: 0.9;
-            transition: transform 0.55s ease-out, opacity 0.55s ease-out;
+            opacity: 0.95;
+            transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+            will-change: transform, opacity;
         }
         @media print {
             .cursor-trail-item {
@@ -622,15 +623,15 @@ function updateGameLoop() {
 
     window.addEventListener('mousemove', (e) => {
         const now = Date.now();
-        if (now - lastSpawn < 25) return;
+        if (now - lastSpawn < 20) return;
         lastSpawn = now;
 
         const x = e.clientX;
         const y = e.clientY;
-        const size = 10 + Math.random() * 9;
+        const size = 10 + Math.random() * 8;
         const color = trailColors[Math.floor(Math.random() * trailColors.length)];
-        const offsetX = (Math.random() - 0.5) * 10;
-        const offsetY = (Math.random() - 0.5) * 10;
+        const offsetX = (Math.random() - 0.5) * 8;
+        const offsetY = (Math.random() - 0.5) * 8;
 
         const item = document.createElement('div');
         item.className = 'cursor-trail-item';
@@ -646,12 +647,12 @@ function updateGameLoop() {
         document.body.appendChild(item);
 
         requestAnimationFrame(() => {
-            item.style.transform = `translate(-50%, 14px) scale(0.15) rotate(45deg)`;
+            item.style.transform = `translate(-50%, 12px) scale(0.15) rotate(45deg)`;
             item.style.opacity = '0';
         });
 
         setTimeout(() => {
             item.remove();
-        }, 580);
-    });
+        }, 520);
+    }, { passive: true });
 })();
