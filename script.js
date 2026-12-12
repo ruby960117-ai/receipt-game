@@ -595,3 +595,101 @@ function updateGameLoop() {
 
     requestAnimationFrame(updateGameLoop);
 }
+// ==========================================
+// ✨ 星星游標與拖尾特效
+// ==========================================
+(function initStarCursor() {
+    // 1. 注入樣式（列印時自動隱藏，避免干擾收據列印）
+    const style = document.createElement('style');
+    style.textContent = `
+        body, * {
+            cursor: none !important;
+        }
+        #star-cursor {
+            position: fixed;
+            top: -100px;
+            left: -100px;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            z-index: 999999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease-out;
+        }
+        .star-trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999998;
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            transition: transform 0.6s ease-out, opacity 0.6s ease-out;
+        }
+        @media print {
+            #star-cursor, .star-trail {
+                display: none !important;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // 2. 建立跟隨滑鼠的主星星
+    const mainStar = document.createElement('div');
+    mainStar.id = 'star-cursor';
+    mainStar.innerHTML = `
+        <svg viewBox="0 0 24 24" width="100%" height="100%" fill="#ffffff" stroke="#94eaff" stroke-width="1.5">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+        </svg>
+    `;
+    document.body.appendChild(mainStar);
+
+    // 3. 監聽滑鼠移動產生拖尾
+    const trailColors = ['#ffffff1a', '#ffffff57', '#ffffffc5', '#ffffff'];
+    let lastSpawn = 0;
+
+    window.addEventListener('mousemove', (e) => {
+        const x = e.clientX;
+        const y = e.clientY;
+
+        mainStar.style.left = `${x}px`;
+        mainStar.style.top = `${y}px`;
+
+        const now = Date.now();
+        if (now - lastSpawn < 25) return;
+        lastSpawn = now;
+
+        const size = 10 + Math.random() * 10;
+        const color = trailColors[Math.floor(Math.random() * trailColors.length)];
+        const offsetX = (Math.random() - 0.5) * 14;
+        const offsetY = (Math.random() - 0.5) * 14;
+
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = `${x + offsetX}px`;
+        trail.style.top = `${y + offsetY}px`;
+        trail.style.width = `${size}px`;
+        trail.style.height = `${size}px`;
+        trail.innerHTML = `
+            <svg viewBox="0 0 24 24" width="100%" height="100%" fill="${color}">
+                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+            </svg>
+        `;
+        document.body.appendChild(trail);
+
+        requestAnimationFrame(() => {
+            trail.style.transform = `translate(-50%, 16px) scale(0.15) rotate(60deg)`;
+            trail.style.opacity = '0';
+        });
+
+        setTimeout(() => {
+            trail.remove();
+        }, 620);
+    });
+
+    // 點擊時主星星稍微放大回饋
+    window.addEventListener('mousedown', () => {
+        mainStar.style.transform = 'translate(-50%, -50%) scale(1.3) rotate(15deg)';
+    });
+    window.addEventListener('mouseup', () => {
+        mainStar.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
+    });
+})();
