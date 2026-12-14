@@ -449,7 +449,7 @@ function takePhotoAndPrint() {
             ctx.fillRect(faceX, faceY, faceWidth, topFadeHeight);
 
             // 下方白色漸層
-            let bottomFadeHeight = 320; 
+            let bottomFadeHeight = 350; 
             let fadeY = faceY + faceHeight - bottomFadeHeight; 
             let bottomGradient = ctx.createLinearGradient(0, fadeY, 0, faceY + faceHeight);
             bottomGradient.addColorStop(0, 'rgba(255, 255, 255, 0)'); 
