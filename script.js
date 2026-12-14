@@ -56,6 +56,7 @@ const hintBtn = document.getElementById('hint-btn');
 const introScreen = document.getElementById('intro-screen');
 const introVideo = document.getElementById('intro-video');
 const chatScreen = document.getElementById('chat-screen');
+const chatContinueHint = document.getElementById('chat-continue-hint');
 const forkGuideOverlay = document.getElementById('fork-guide-overlay');
 let forkGuideStarted = false;
 
@@ -116,6 +117,8 @@ if (forkGuideOverlay) {
 function showNextMessage() {
     // 階段一：依序顯示對話圖片 (0~4)
     if (currentChatIndex < chatImages.length) {
+        if (chatContinueHint) chatContinueHint.classList.add('is-visible');
+
         let msgAudio = new Audio(chatSounds[currentChatIndex]);
         msgAudio.play().catch(e => console.log("等待音效檔放入"));
 
@@ -141,6 +144,7 @@ function showNextMessage() {
     } 
     // 階段二：對話全部顯示完畢後，玩家「再點一次」才會出現提示文字
     else if (currentChatIndex === chatImages.length) {
+        if (chatContinueHint) chatContinueHint.classList.remove('is-visible');
         const hint = document.getElementById('chat-hint');
         if (hint) hint.classList.add('show');
         
@@ -148,6 +152,7 @@ function showNextMessage() {
     } 
     // 階段三：滑動到遊戲主場景，先顯示「請找到這些叉子」提示畫面
     else {
+        if (chatContinueHint) chatContinueHint.classList.remove('is-visible');
         document.body.classList.add('game-active');
         chatScreen.style.pointerEvents = 'none';
 
@@ -173,7 +178,8 @@ introScreen.onclick = function() {
     setTimeout(() => {
         introScreen.style.display = 'none';
         if (introVideo) introVideo.pause(); 
-        
+        if (chatContinueHint) chatContinueHint.classList.add('is-visible');
+
         showNextMessage();
         isAnimating = false;
     }, 500);
@@ -355,18 +361,18 @@ function takePhotoAndPrint() {
     }
 
     function drawReceiptContent(isDryRun) {
-    let currentY = 80;
+        let currentY = 80;
 
-    // 翻轉 180 度後，這裡會變成「整張單據印完後，最後吐出來的那段空白」
-    // 想要最後多留多長的白紙，就改這裡的數字（例如 300～800）
-    currentY += 2500;
+        // 翻轉 180 度後，這裡會變成「整張單據印完後，最後吐出來的那段空白」
+        // 想要最後多留多長的白紙，就改這裡的數字（例如 300～800）
+        currentY += 2500;
 
-    // 如果想測試它到底有沒有跑到最後，先放一個極小的點在正中央（x = 192）；測完想純留白可刪掉這三行
-    if (!isDryRun) {
-        ctx.fillStyle = '#999999';
-        ctx.fillRect(191, currentY, 100, 4);
-    }
-    currentY += 1500;
+        // 如果想測試它到底有沒有跑到最後，先放一個極小的點在正中央（x = 192）；測完想純留白可刪掉這三行
+        if (!isDryRun) {
+            ctx.fillStyle = '#999999';
+            ctx.fillRect(191, currentY, 100, 4);
+        }
+        currentY += 1500;
         
         ctx.fillStyle = 'black';
         ctx.textAlign = 'center';
@@ -513,7 +519,6 @@ function takePhotoAndPrint() {
         ctx.font = 'bold 20px sans-serif';
         ctx.fillText("歡 迎 您 再 度 光 臨", 192, currentY); 
         ctx.fillText("  ", 15, currentY); currentY += 500;
-        
 
         return currentY + 500; 
     }
@@ -595,3 +600,100 @@ function updateGameLoop() {
 
     requestAnimationFrame(updateGameLoop);
 }
+
+// ==========================================
+// ✨ 保留原本滑鼠＋全螢幕 Canvas 星星拖尾
+// ==========================================
+(function initCanvasCursorTrail() {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'cursor-trail-canvas';
+    canvas.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 2147483647;
+    `;
+    document.body.appendChild(canvas);
+
+    const trailCtx = canvas.getContext('2d');
+    const stars = [];
+    const colors = ['#FFE066', '#FFD43B', '#FFF3BF', '#FFA94D'];
+    let lastSpawnTime = 0;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 列印時隱藏拖尾畫布
+    const printStyle = document.createElement('style');
+    printStyle.textContent = `
+        @media print {
+            #cursor-trail-canvas { display: none !important; }
+        }
+    `;
+    document.head.appendChild(printStyle);
+
+    function drawStar(x, y, radius, color, alpha, rotation) {
+        trailCtx.save();
+        trailCtx.globalAlpha = Math.max(0, alpha);
+        trailCtx.translate(x, y);
+        trailCtx.rotate(rotation);
+        trailCtx.fillStyle = color;
+        trailCtx.beginPath();
+        const spikes = 5;
+        const innerRadius = radius * 0.45;
+        for (let i = 0; i < spikes * 2; i++) {
+            const r = i % 2 === 0 ? radius : innerRadius;
+            const angle = (i * Math.PI) / spikes;
+            const sx = Math.cos(angle) * r;
+            const sy = Math.sin(angle) * r;
+            if (i === 0) trailCtx.moveTo(sx, sy);
+            else trailCtx.lineTo(sx, sy);
+        }
+        trailCtx.closePath();
+        trailCtx.fill();
+        trailCtx.restore();
+    }
+
+    window.addEventListener('mousemove', (e) => {
+        const now = Date.now();
+        if (now - lastSpawnTime < 18) return;
+        lastSpawnTime = now;
+
+        stars.push({
+            x: e.clientX + (Math.random() - 0.5) * 10,
+            y: e.clientY + (Math.random() - 0.5) * 10,
+            radius: 5 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 0.95,
+            vy: 0.4 + Math.random() * 0.8,
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.12
+        });
+    }, { passive: true });
+
+    function animateTrail() {
+        trailCtx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = stars.length - 1; i >= 0; i--) {
+            const s = stars[i];
+            s.y += s.vy;
+            s.rotation += s.vRot;
+            s.alpha -= 0.025;
+            s.radius *= 0.97;
+
+            if (s.alpha <= 0 || s.radius <= 0.5) {
+                stars.splice(i, 1);
+            } else {
+                drawStar(s.x, s.y, s.radius, s.color, s.alpha, s.rotation);
+            }
+        }
+        requestAnimationFrame(animateTrail);
+    }
+    animateTrail();
+})();

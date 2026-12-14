@@ -66,6 +66,32 @@ body.game-active {
     animation: breath 2s infinite alternate;
 }
 
+/* ======== 對話頁「點擊以繼續」提示 ======== */
+#chat-continue-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #888888;
+    font-size: 16px;
+    letter-spacing: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 35;
+}
+
+#chat-continue-hint.is-visible {
+    opacity: 1;
+    animation: flash 0.9s infinite alternate;
+}
+
+@media print {
+    #chat-continue-hint {
+        display: none !important;
+    }
+}
+
 /* ======== 橫跨畫面的收據 ======== */
 #receipt-img {
     position: absolute;
@@ -228,4 +254,72 @@ body.game-active {
 }
 .fork:nth-child(3n) {
     animation-delay: 1.2s;
+}
+
+
+.cursor-trail-item {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2147483647;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.95;
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+    will-change: transform, opacity;
+}
+
+@media print {
+    .cursor-trail-item {
+        display: none !important;
+    }
+}
+
+/* ======== 對話頁「點擊以繼續」提示（對齊開場提示風格） ======== */
+#chat-continue-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 10px 20px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 35;
+}
+
+#chat-continue-hint.is-visible {
+    opacity: 1;
+    animation: flash 0.8s infinite alternate;
+}
+
+@media print {
+    #chat-continue-hint {
+        display: none !important;
+    }
+}
+
+/* ======== 修正：只在靠近叉子才出現滑鼠的問題 ======== */
+html,
+body,
+#intro-screen,
+#intro-video,
+#chat-section,
+#chat-screen,
+#fork-guide-overlay,
+#game-area,
+#bg-image,
+#game-container,
+#black-screen {
+    cursor: default !important;
+}
+
+#hint-btn,
+#submit-btn,
+.fork:not(.clicked) {
+    cursor: pointer !important;
 }
