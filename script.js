@@ -379,7 +379,7 @@ function takePhotoAndPrint() {
         ctx.font = 'bold 22px monospace';
         ctx.fillText("*******************************", 192, currentY); currentY += 30;
         
-        ctx.font = 'bold 32px sans-serif';
+        ctx.font = 'bold 36px sans-serif';
         ctx.fillText("交 易 明 細", 192, currentY); currentY += 50;
         
         ctx.font = 'bold 22px monospace';
