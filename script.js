@@ -441,7 +441,7 @@ function takePhotoAndPrint() {
             ctx.filter = 'none';
 
             // 上方白色漸層
-            let topFadeHeight = 400; 
+            let topFadeHeight = 380; 
             let topGradient = ctx.createLinearGradient(0, faceY, 0, faceY + topFadeHeight);
             topGradient.addColorStop(0, 'rgb(255, 255, 255)'); 
             topGradient.addColorStop(1, 'rgba(255, 255, 255, 0)'); 
@@ -449,7 +449,7 @@ function takePhotoAndPrint() {
             ctx.fillRect(faceX, faceY, faceWidth, topFadeHeight);
 
             // 下方白色漸層
-            let bottomFadeHeight = 380; 
+            let bottomFadeHeight = 320; 
             let fadeY = faceY + faceHeight - bottomFadeHeight; 
             let bottomGradient = ctx.createLinearGradient(0, fadeY, 0, faceY + faceHeight);
             bottomGradient.addColorStop(0, 'rgba(255, 255, 255, 0)'); 
